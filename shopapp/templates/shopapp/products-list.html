@@ -1,0 +1,25 @@
+{% extends 'shopapp/base.html' %}
+{% block title %}Каталог · Магазин техники{% endblock %}
+{% block body %}
+  <div class="page-heading">
+    <h1>Каталог</h1>
+    {% if perms.shopapp.add_product %}
+      <a href="{% url 'shopapp:product_create' %}">Добавить товар</a>
+    {% endif %}
+  </div>
+  <ul class="products">
+    {% for product in products %}
+      <li class="product">
+        {% if product.preview %}
+          <img src="{{ product.preview.url }}" alt="" loading="lazy">
+        {% endif %}
+        <h2><a href="{% url 'shopapp:product_details' pk=product.pk %}">{{ product.name }}</a></h2>
+        <p>{{ product.description|truncatechars:110 }}</p>
+        <strong>{{ product.price }} ₽</strong>
+        {% if product.discount %}<span class="discount">Скидка {{ product.discount }}%</span>{% endif %}
+      </li>
+    {% empty %}
+      <li>Товары ещё не добавлены.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

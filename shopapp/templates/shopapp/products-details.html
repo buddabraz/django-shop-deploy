@@ -1,0 +1,29 @@
+{% extends 'shopapp/base.html' %}
+{% block title %}{{ product.name }} · Магазин техники{% endblock %}
+{% block body %}
+  <a href="{% url 'shopapp:products_list' %}">← В каталог</a>
+  <h1>{{ product.name }}</h1>
+  {% if product.preview %}
+    <img class="product-image" src="{{ product.preview.url }}" alt="{{ product.name }}">
+  {% endif %}
+  <p>{{ product.description }}</p>
+  <strong>{{ product.price }} ₽</strong>
+  {% if product.discount %}<span class="discount">Скидка {{ product.discount }}%</span>{% endif %}
+  {% if product.images.all %}
+    <div class="products">
+      {% for image in product.images.all %}
+        <img class="product-image" src="{{ image.image.url }}" alt="{{ image.description|default:product.name }}">
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if perms.shopapp.change_product or perms.shopapp.delete_product %}
+    <div class="actions">
+      {% if perms.shopapp.change_product %}
+        <a href="{% url 'shopapp:product_update' pk=product.pk %}">Изменить</a>
+      {% endif %}
+      {% if perms.shopapp.delete_product %}
+        <a href="{% url 'shopapp:product_delete' pk=product.pk %}">Архивировать</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

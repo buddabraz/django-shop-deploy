@@ -1,0 +1,28 @@
+{% extends "shopapp/base.html" %}
+{% load cache %}
+
+{% block title %}Заказы пользователя{% endblock %}
+
+{% block body %}
+  {% firstof owner.get_full_name owner.username as owner_name %}
+  {% if object_list.exists %}
+    <h1>Пользователь {{ owner_name }} выполнил следующие заказы</h1>
+    {% cache order_cache_timeout shopapp_user_orders owner.pk %}
+      <ul>
+        {% for order in object_list %}
+          <li>
+            <a href="{% url 'shopapp:order_details' pk=order.pk %}">Заказ №{{ order.pk }}</a>
+            <time datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:'d.m.Y H:i' }}</time>
+            <ul>
+              {% for product in order.products.all %}
+                <li>{{ product.name }}</li>
+              {% endfor %}
+            </ul>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endcache %}
+  {% else %}
+    <h1>У пользователя {{ owner_name }} ещё нет заказов</h1>
+  {% endif %}
+{% endblock %}
